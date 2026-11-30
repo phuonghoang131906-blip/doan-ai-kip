@@ -1,6 +1,6 @@
 // Đáp án đúng (theo THỨ TỰ GỐC của phương án trong public/index.html: luôn là phương án đầu tiên).
 // Máy chủ tự chấm điểm từ đây, không tin điểm do điện thoại gửi lên.
-export const ANSWER_KEY = [0, 0, 0, 0, 0, 0];
+export const ANSWER_KEY = [0, 0, 0, 0, 0, 0, 0, 0];
 
 // Thời gian tối đa mỗi câu (giây). PHẢI trùng SECS trong public/index.html.
 export const SECS = 15;

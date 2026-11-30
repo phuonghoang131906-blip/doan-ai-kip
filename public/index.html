@@ -19,6 +19,8 @@
   header,main{position:relative;z-index:2}
   header{padding:10px 14px 4px;display:flex;align-items:center;justify-content:space-between;color:#fff}
   header b{font-size:13px;letter-spacing:.06em;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .fptlogo{background:#fff;border-radius:12px;padding:5px 10px;box-shadow:0 3px 8px rgba(0,40,90,.25);display:flex}
+  .fptlogo img{height:26px;display:block}
   #snd{background:rgba(255,255,255,.25);border:0;color:#fff;border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer}
   main{flex:1;width:100%;max-width:520px;margin:0 auto;padding:4px 14px 24px}
   .screen{display:none}.screen.on{display:block;animation:in .3s ease}
@@ -40,8 +42,7 @@
   .bubble b{color:var(--cam)}
   input[type=text]{width:100%;padding:14px;border:2px solid #ffd2b3;border-radius:14px;font-size:18px;font-weight:800;font-family:inherit;text-align:center}
   input[type=text]:focus{outline:none;border-color:var(--cam)}
-  .consent{display:flex;gap:10px;font-size:13px;line-height:1.4;margin:12px 0 4px;color:#444}
-  .consent input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--cam)}
+  .consent{font-size:12.5px;line-height:1.4;margin:10px 0 2px;color:#555;text-align:center}
   .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:18px;font-weight:900;color:#fff;background:var(--cam);box-shadow:0 5px 0 #c4561a;cursor:pointer;font-family:inherit;margin-top:10px}
   .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c4561a}
   .btn.blue{background:var(--xanh);box-shadow:0 5px 0 #004a85}
@@ -107,6 +108,23 @@
   .lane .pt{font-weight:900;color:var(--cam)}
   .lane .tm{font-size:12px;color:#667;font-weight:700;width:46px;text-align:right}
   .sec{color:#fff;font-weight:900;font-size:18px;text-align:center;margin:6px 0;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+  .gift{text-align:center}
+  .gbox{position:relative;width:170px;height:156px;margin:14px auto 8px;cursor:pointer;transform-origin:50% 100%;animation:gpop .7s cubic-bezier(.2,1.8,.4,1) both,gshake .9s .7s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,214,102,.95))}
+  .gbox::before,.gbox::after{content:'✨';position:absolute;font-size:26px;animation:gtw 1.2s ease-in-out infinite}
+  .gbox::before{left:-18px;top:6px}.gbox::after{right:-16px;top:30px;animation-delay:.5s}
+  .gbox.open::before,.gbox.open::after{display:none}
+  @keyframes gpop{0%{transform:scale(0) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
+  @keyframes gtw{0%,100%{opacity:.2;transform:scale(.6)}50%{opacity:1;transform:scale(1.2)}}
+  .gbody{position:absolute;left:10px;right:10px;bottom:0;height:90px;background:var(--cam);border-radius:8px;box-shadow:inset 0 -8px 0 #c4561a}
+  .glid{position:absolute;left:0;right:0;bottom:84px;height:34px;background:#ff8a3d;border-radius:8px;box-shadow:inset 0 -6px 0 #c4561a;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .5s;z-index:2}
+  .gribbon{position:absolute;left:72px;width:26px;bottom:0;height:118px;background:#ffe08a;z-index:3}
+  .gbox.open{animation:gboom .5s ease-out;filter:none}
+  @keyframes gboom{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+  .gmsg{animation:in .5s ease}.gbox.open .glid{transform:translate(34px,-46px) rotate(24deg);opacity:.0}
+  .ghint{font-weight:800;color:#35495c;margin:4px 0 2px}
+  .gl{text-align:left;margin:10px 0 6px;padding-left:22px;font-size:15px;line-height:1.45}.gl li{margin-bottom:8px}
+  .gtag{font-weight:900;color:var(--cam);text-align:center;font-size:20px;margin:6px 0}
+  @keyframes gshake{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-9deg) scale(1.06)}25%{transform:rotate(9deg) scale(1.06)}40%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}70%{transform:rotate(-3deg)}85%{transform:rotate(2deg)}}
   .err{color:var(--sai);font-weight:700;font-size:14px;margin-top:8px;text-align:center}
 </style>
 </head>
@@ -116,25 +134,22 @@
 <div id="count"><div class="cn" id="cn">3</div><div class="ct">Máy bay giấy sắp xuất phát!</div></div>
 
 <header>
-  <b>FPT EDUCATION · #HocThatLamChat</b>
   <button id="snd" aria-label="Bật/tắt âm thanh">🔇</button>
+  <span class="fptlogo"><img src="fpt.png" alt="FPT"></span>
 </header>
 
 <main>
   <!-- VÀO CHƠI: 1 màn duy nhất -->
   <section class="screen on" id="s-intro">
     <div class="title">ĐOÁN AI<br><span>CÙNG KÍP</span></div>
-    <p class="tag">5 logo AI + 1 slogan · đúng và NHANH nhất lên bục!</p>
+    <p class="tag">8 câu đố AI · đúng và NHANH nhất lên bục!</p>
     <div class="kipbox">
       <div class="kip" id="kipA"></div>
       <div class="bubble">Chào bạn! Mình là <b>KÍP</b>. Nhìn logo, đoán tên con AI, ai <b>đúng và nhanh</b> hơn thì bay xa hơn. Điền tên để lên <b>bục vinh danh</b> nè!</div>
     </div>
     <div class="card">
       <input type="text" id="name" maxlength="16" placeholder="Tên (hoặc biệt danh) của bạn" autocomplete="off">
-      <label class="consent">
-        <input type="checkbox" id="consent">
-        <span>Mình đồng ý để tên và kết quả hiện trên bảng xếp hạng. Nếu dưới 18 tuổi, mình đã được phụ huynh/người giám hộ đồng ý.</span>
-      </label>
+      <p class="consent">Bấm “ĐUA THÔI!” là bạn đồng ý để tên và kết quả hiện trên bảng xếp hạng.</p>
       <button class="btn" id="start" disabled>ĐUA THÔI!</button>
       <div class="small" style="text-align:center;margin-top:10px"><a href="#bang" id="seeBoard" style="color:var(--xanh);font-weight:800">Xem bục vinh danh</a></div>
     </div>
@@ -160,6 +175,27 @@
     </div>
   </section>
 
+
+  <!-- HỘP QUÀ CỦA KÍP -->
+  <section class="screen" id="s-gift">
+    <div class="card gift">
+      <div class="gbox" id="gbox" role="button" aria-label="Mở hộp quà">
+        <div class="glid"></div><div class="gbody"></div><div class="gribbon"></div>
+      </div>
+      <p class="ghint" id="ghint">🎁 Có quà từ KÍP! Chạm vào hộp quà để mở nhé!</p>
+      <div class="gmsg" id="gmsg" style="display:none">
+        <div class="kipbox"><div class="kip sm" id="kipG"></div><div class="bubble"><b>Quà của KÍP: dùng AI cho chất!</b></div></div>
+        <ol class="gl">
+          <li><b>Hỏi để hiểu, đừng hỏi để chép.</b> AI giải thích giúp bạn, còn học vẫn là việc của bạn.</li>
+          <li><b>Kiểm tra lại trước khi tin.</b> AI cũng có lúc sai, người chịu trách nhiệm là bạn.</li>
+          <li><b>Làm ra sản phẩm của chính mình.</b> Dùng AI như trợ thủ, đừng để nó làm thay.</li>
+        </ol>
+        <p class="gtag">HỌC THẬT, LÀM CHẤT!</p>
+        <button class="btn" id="giftNext">XEM BỤC VINH DANH 🏆</button>
+      </div>
+    </div>
+  </section>
+
   <!-- BỤC VINH DANH -->
   <section class="screen" id="s-board">
     <div id="meBox"></div>
@@ -177,6 +213,11 @@
 (function(){
   /* ============ TRUYỆN + CÂU HỎI (đáp án đúng luôn là phương án ĐẦU TIÊN, máy tự xáo) ============ */
   var CH = [
+    {t:"Khởi động", card:"<img src='fpt.png' alt='FPT' style='height:84px;width:auto'>",
+     intro:"<b>Bíp bíp!</b> Trạm KÍP khởi động. Trước khi dò radar AI, KÍP hỏi nhanh một câu làm nóng máy:",
+     q:"FPT là ngôi trường đào tạo giỏi trong lĩnh vực nào?",
+     o:["Công nghệ","Nấu ăn","Đua xe","Thời trang"],
+     why:"Chuẩn, Công nghệ! Vì thế KÍP mới biết rõ AI. Giờ vào radar: 5 tín hiệu AI lạ đang chờ bạn."},
     {t:"Tín hiệu #1", img:"ai-1.png",
      intro:"<b>Bíp bíp!</b> Radar của KÍP bắt được 5 tín hiệu AI lạ. KÍP đang bí tên, cần bạn nhìn <b>logo</b> để nhận diện giúp. Tín hiệu đầu tiên đây:",
      q:"Logo này là AI nào?",
@@ -201,7 +242,12 @@
      intro:"Tín hiệu cuối! KÍP nuốt nước bọt: <b>“Trông như hố đen sắp nuốt cả trạm…”</b>",
      q:"Logo vòng tròn bị chém chéo này là AI nào?",
      o:["Grok","Hố đen đi du lịch","Gemini","Copilot"],
-     why:"Chính xác, Grok! Đủ 5 AI rồi. Còn một cổng mật mã cuối cùng đang chờ bạn…"},
+     why:"Chính xác, Grok! Đủ 5 AI rồi. Còn hai câu cuối: một câu về cách dùng AI, một cổng mật mã…"},
+    {t:"Quy tắc vàng", card:"<div class='slg' style='font-size:26px'>🤝 AI<br><span style='font-size:16px'>+ BẠN</span></div>",
+     intro:"KÍP nghiêm giọng, đeo kính cận: <b>“Biết AI rồi, giờ KÍP kiểm tra cách bạn dùng AI nha!”</b>",
+     q:"Nhờ AI làm bài, cách dùng nào hợp lý nhất?",
+     o:["Nhờ AI gợi ý, rồi tự kiểm tra và viết lại bằng ý của mình","Copy nguyên văn rồi nộp luôn","Tin tuyệt đối, không cần đọc lại","Nhờ AI làm hết rồi đi ngủ"],
+     why:"Chuẩn! Dùng AI để gợi ý, còn kiểm tra và quyết định là việc của bạn."},
     {t:"Cổng mật mã", card:"<div class='slg'>HỌC THẬT,<br><span>________</span></div>",
      intro:"Cả 5 AI đều đã lộ diện! Cánh cổng cuối chỉ mở bằng <b>slogan của chiến dịch</b>. Điền đúng để về đích thôi!",
      q:"Điền slogan chiến dịch của FPT Education: “HỌC THẬT, ____”",
@@ -209,7 +255,7 @@
      why:"Cổng mở! HỌC THẬT, LÀM CHẤT: học để làm ra sản phẩm ứng dụng thật, cùng KÍP và AI."}
   ];
   var SECS=15;           // trùng với SECS trong netlify/functions/lib/key.mjs
-  var MAXPTS=1200;
+  var MAXPTS=CH.length*200;
   var EMO={vui:"😃",hao_hung:"🤩",bat_ngo:"😲",co_len:"💪",met_xiu:"😵",bao_cao:"📋",nhay_mat:"😉",dang_hoc:"📚",base:"🤖"};
   var FILE={vui:"kip-vui.png",hao_hung:"kip-hao-hung.png",bat_ngo:"kip-bat-ngo.png",co_len:"kip-co-len.png",met_xiu:"kip-met-xiu.png",bao_cao:"kip-bao-cao.png",nhay_mat:"kip-nhay-mat.png",dang_hoc:"kip-dang-hoc.png",base:"kip.png"};
   function setKip(id,emo){
@@ -277,8 +323,8 @@
   /* ============ VÀO CHƠI ============ */
   setKip('kipA','vui');
   try{var saved=localStorage.getItem('kip_name');if(saved)$('name').value=saved}catch(e){}
-  function checkStart(){$('start').disabled=!($('name').value.trim().length>0&&$('consent').checked)}
-  $('name').oninput=checkStart;$('consent').onchange=checkStart;checkStart();
+  function checkStart(){$('start').disabled=!($('name').value.trim().length>0)}
+  $('name').oninput=checkStart;checkStart();
   $('start').onclick=function(){
     st.name=$('name').value.trim().slice(0,16);
     try{localStorage.setItem('kip_name',st.name)}catch(e){}
@@ -368,25 +414,47 @@
   }
   function finish(){
     st.payload={consent:true,clientId:clientId(),name:st.name,answers:st.answers,times:st.times};
-    show('board');
-    $('boardTitle').textContent='🏁 Đang chấm điểm...';
+    st.res=null;st.failed=false;st.giftDone=false;
     $('meBox').innerHTML='';$('podium').innerHTML='';$('lanes').innerHTML='';$('serr').textContent='';$('retry').style.display='none';
     $('again').style.display='none';$('boardHint').textContent='';
+    var gb=$('gbox');gb.classList.remove('open');$('ghint').style.display='';$('gmsg').style.display='none';
+    show('gift');beep([523,784],.12);
+    clearInterval(st.gFx);st.gFx=setInterval(function(){if(!$('gbox').classList.contains('open')){beep([300,360],.07);if(navigator.vibrate)navigator.vibrate(60)}},1400);
     send();
   }
+  function openGift(){
+    clearInterval(st.gFx);
+    if($('gbox').classList.contains('open'))return;
+    $('gbox').classList.add('open');$('ghint').style.display='none';$('gmsg').style.display='block';
+    setKip('kipG','hao_hung');confetti();beep([523,659,784,1047],.1);
+  }
+  $('gbox').onclick=openGift;
+  $('giftNext').onclick=function(){
+    st.giftDone=true;show('board');
+    if(st.res)showResult();else if(st.failed)showFail();else $('boardTitle').textContent='🏁 Đang chấm điểm...';
+  };
   function send(){
+    st.failed=false;
     post(st.payload,3).then(function(res){
-      st.myId=res.id;confetti();beep([523,659,784,1047],.12);
-      var total=st.times.reduce(function(a,b){return a+b},0);
+      st.myId=res.id;st.res=res;
+      if(st.giftDone)showResult();
+    }).catch(function(){
+      st.failed=true;
+      if(st.giftDone)showFail();
+    });
+  }
+  function showResult(){
+    var res=st.res;confetti();beep([523,659,784,1047],.12);
+    var total=st.times.reduce(function(a,b){return a+b},0);
       $('meBox').innerHTML='<div class="me"><div class="kip sm" id="kipE" style="animation:none"></div><div><div class="nm">'+esc(res.name)+'</div><div class="big">'+res.points+' <small style="font-size:16px">điểm</small></div><div class="sub">Hạng '+res.rank+'/'+res.players+' · đúng '+res.correct+'/'+res.total+' · '+res.totalTime+'s</div></div></div>';
-      setKip('kipE',res.rank<=3?'hao_hung':res.correct>=4?'vui':'co_len');
+      setKip('kipE',res.rank<=3?'hao_hung':res.correct>=5?'vui':'co_len');
       $('retry').style.display='none';$('again').style.display='block';
       boardMode();loadBoard();startPoll();
-    }).catch(function(){
+  }
+  function showFail(){
       $('boardTitle').textContent='😵 Chưa gửi được kết quả';
       $('serr').textContent='Mạng chập chờn. Bấm gửi lại nhé, đừng thoát trang!';
       $('retry').style.display='block';
-    });
   }
   $('retry').onclick=function(){$('serr').textContent='';send()};
   function boardMode(){$('boardTitle').textContent='🏆 BỤC VINH DANH';$('boardHint').textContent='Bảng tự cập nhật mỗi vài giây. Chơi lại để vượt hạng nhé!'}

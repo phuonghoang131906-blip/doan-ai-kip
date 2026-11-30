@@ -76,7 +76,7 @@
 <script>
 (function(){
   var KEY='';var data=[];var $=function(i){return document.getElementById(i)};
-  var QN=['C1 Logo Claude','C2 Logo ChatGPT','C3 Logo Gemini','C4 Logo Perplexity','C5 Logo Grok','C6 Slogan chiến dịch'];
+  var QN=['C1 Ngành đào tạo FPT','C2 Logo Claude','C3 Logo ChatGPT','C4 Logo Gemini','C5 Logo Perplexity','C6 Logo Grok','C7 Dùng AI hợp lý','C8 Slogan chiến dịch'];
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function api(path,opt){opt=opt||{};opt.headers=Object.assign({'x-admin-key':KEY,'content-type':'application/json'},opt.headers||{});return fetch(path,opt)}
   function bars(el,arr,fmt,cls){el.innerHTML=arr.map(function(x){return '<div class="bar"><div class="l">'+esc(x[0])+'</div><div class="t"><i class="'+(cls||'')+'" style="width:'+x[2]+'%"></i></div><div class="v">'+fmt(x[1])+'</div></div>'}).join('')}
