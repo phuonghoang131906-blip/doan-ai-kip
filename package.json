@@ -1,0 +1,10 @@
+{
+  "name": "tram-kip-lam-chat-cung-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Game quiz TRẠM KÍP – LÀM CHẤT CÙNG AI (FPT Education) – bài thi Xây dựng và Quản trị thương hiệu",
+  "dependencies": {
+    "@netlify/blobs": ">=8.0.0"
+  }
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>KÍP – Bảng giám sát kết quả</title>
+<style>
+  :root{--cam:#F37021;--xanh:#0066B3;--ink:#1d2433;--nen:#FFF4EB}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--nen);color:var(--ink)}
+  header{background:var(--cam);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  header h1{margin:0;font-size:18px}
+  header small{opacity:.9}
+  main{max-width:1100px;margin:0 auto;padding:14px}
+  .login{max-width:360px;margin:60px auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 6px 20px rgba(243,112,33,.15)}
+  input,button{font:inherit}
+  input[type=password],input[type=text]{width:100%;padding:11px;border:2px solid #ffd2b3;border-radius:10px}
+  button{border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--cam);color:#fff}
+  button.ghost{background:#fff;color:var(--cam);border:2px solid var(--cam)}
+  button.blue{background:var(--xanh)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border-radius:14px;padding:12px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+  .kpi b{display:block;font-size:28px;color:var(--cam)}
+  .kpi span{font-size:12.5px;color:#555}
+  .panel{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.05)}
+  .panel h3{margin:0 0 10px;font-size:15px;color:var(--xanh)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
+  .bar .l{width:44%;flex:none}
+  .bar .t{flex:1;background:#ffe9d9;border-radius:6px;height:16px;overflow:hidden}
+  .bar .t i{display:block;height:100%;background:var(--cam)}
+  .bar .t i.b{background:var(--xanh)}
+  .bar .v{width:64px;text-align:right;font-weight:700;flex:none}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:7px 6px;border-bottom:1px solid #f1e3d8;text-align:left}
+  th{color:#666;font-size:12px}
+  .tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:#ffe9d9;color:#a8470f}
+  .tag.ok{background:#dff5e8;color:#0b6b38}
+  .toolbar{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .toolbar input{max-width:240px}
+  .err{color:#c0392b;font-weight:700;margin-top:8px}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>TRẠM KÍP · Bảng giám sát cuộc đua</h1>
+  <small id="status">Chưa đăng nhập</small>
+</header>
+<main>
+  <div class="login" id="login">
+    <h3 style="margin-top:0">Đăng nhập quản trị</h3>
+    <p style="font-size:13.5px;color:#555">Nhập mật khẩu (biến <code>ADMIN_PASSWORD</code> đã đặt trên Netlify).</p>
+    <input type="password" id="pw" placeholder="Mật khẩu" autocomplete="current-password">
+    <button id="go" style="width:100%;margin-top:10px">Vào bảng giám sát</button>
+    <div class="err" id="lerr"></div>
+  </div>
+  <div id="app" style="display:none">
+    <div class="grid" id="kpis"></div>
+    <div class="cols">
+      <div class="panel"><h3>Tỉ lệ trả lời đúng từng câu (độ nhận biết AI + slogan)</h3><div id="qbars"></div></div>
+      <div class="panel"><h3>Tốc độ trung bình khi trả lời đúng (giây)</h3><div id="tbars"></div></div>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <input type="text" id="q" placeholder="Tìm theo tên...">
+        <button class="blue" id="csv">Tải CSV</button>
+        <button class="ghost" id="board">Mở bục vinh danh</button>
+        <button class="ghost" id="reset" style="margin-left:auto;color:#c0392b;border-color:#c0392b">Xóa toàn bộ bảng</button>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Hạng</th><th>Tên</th><th>Điểm</th><th>Đúng</th><th>Tổng thời gian</th><th>Giờ chơi</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  var KEY='';var data=[];var $=function(i){return document.getElementById(i)};
+  var QN=['C1 Logo Claude','C2 Logo ChatGPT','C3 Logo Gemini','C4 Logo Perplexity','C5 Logo Grok','C6 Slogan chiến dịch'];
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function api(path,opt){opt=opt||{};opt.headers=Object.assign({'x-admin-key':KEY,'content-type':'application/json'},opt.headers||{});return fetch(path,opt)}
+  function bars(el,arr,fmt,cls){el.innerHTML=arr.map(function(x){return '<div class="bar"><div class="l">'+esc(x[0])+'</div><div class="t"><i class="'+(cls||'')+'" style="width:'+x[2]+'%"></i></div><div class="v">'+fmt(x[1])+'</div></div>'}).join('')}
+  function render(){
+    var n=data.length,q=($('q').value||'').toLowerCase();
+    var avg=function(f){return n?data.reduce(function(a,r){return a+f(r)},0)/n:0};
+    $('kpis').innerHTML=[['Người đã về đích',n],['Điểm trung bình',avg(function(r){return r.points}).toFixed(0)],['Đúng trung bình',avg(function(r){return r.correct}).toFixed(1)+'/6'],['Thời gian TB',avg(function(r){return r.totalTime}).toFixed(1)+'s'],['Đạt ≥4/6',n?Math.round(data.filter(function(r){return r.correct>=4}).length/n*100)+'%':'-']]
+      .map(function(k){return '<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join('');
+    var qb=[],tb=[];
+    for(var i=0;i<6;i++){
+      var ok=data.filter(function(r){return r.answers[i]===0});
+      qb.push([QN[i],n?ok.length/n*100:0,n?ok.length/n*100:0]);
+      var t=ok.length?ok.reduce(function(a,r){return a+r.times[i]},0)/ok.length:0;
+      tb.push([QN[i],t,Math.min(100,t/15*100)]);
+    }
+    bars($('qbars'),qb,function(v){return v.toFixed(0)+'%'});
+    bars($('tbars'),tb,function(v){return v.toFixed(1)+'s'},'b');
+    $('rows').innerHTML=data.filter(function(r){return !q||r.name.toLowerCase().indexOf(q)>=0}).map(function(r,i){
+      var rank=data.indexOf(r)+1;
+      return '<tr><td><b>'+(rank<=3?['🥇','🥈','🥉'][rank-1]:rank)+'</b></td><td>'+esc(r.name)+'</td><td><b>'+r.points+'</b></td><td>'+r.correct+'/'+r.total+'</td><td>'+r.totalTime+'s</td><td>'+new Date(r.ts).toLocaleTimeString('vi-VN')+'</td><td><button class="ghost" data-del="'+r.id+'">Xóa</button></td></tr>';
+    }).join('');
+  }
+  function load(){
+    api('/api/results').then(function(r){
+      if(r.status===401){$('lerr').textContent='Sai mật khẩu';throw 0}
+      if(!r.ok){return r.json().then(function(j){$('lerr').textContent='Lỗi: '+(j.error||r.status);throw 0})}
+      return r.json();
+    }).then(function(j){
+      data=j.records;$('login').style.display='none';$('app').style.display='block';
+      $('status').textContent='Cập nhật '+new Date().toLocaleTimeString('vi-VN');render();
+    }).catch(function(){});
+  }
+  $('go').onclick=function(){KEY=$('pw').value;try{sessionStorage.setItem('kip_admin',KEY)}catch(e){}$('lerr').textContent='';load()};
+  $('pw').onkeydown=function(e){if(e.key==='Enter')$('go').click()};
+  $('q').oninput=render;
+  $('board').onclick=function(){window.open('/#bang','_blank')};
+  $('rows').onclick=function(e){
+    var id=e.target.getAttribute&&e.target.getAttribute('data-del');if(!id)return;
+    if(!confirm('Xóa lượt chơi này?'))return;
+    api('/api/reset',{method:'POST',body:JSON.stringify({id:id})}).then(load);
+  };
+  $('reset').onclick=function(){
+    if(!confirm('XÓA TOÀN BỘ bảng xếp hạng? Không thể hoàn tác.'))return;
+    if(!confirm('Chắc chắn chưa? Hãy tải CSV trước nếu cần lưu lại.'))return;
+    api('/api/reset',{method:'POST',body:JSON.stringify({all:true})}).then(load);
+  };
+  $('csv').onclick=function(){
+    var rows=[['hang','ten','diem','dung','tong_thoi_gian','gio','c1','c2','c3','c4','c5','c6','t1','t2','t3','t4','t5','t6']];
+    data.forEach(function(r,i){rows.push([i+1,r.name,r.points,r.correct,r.totalTime,r.ts].concat(r.answers.map(function(a){return a===0?1:0}),r.times))});
+    var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='kip-ket-qua.csv';a.click();
+  };
+  try{var k=sessionStorage.getItem('kip_admin');if(k){KEY=k;load()}}catch(e){}
+  setInterval(function(){if(KEY&&$('app').style.display==='block')load()},5000);
+})();
+</script>
+</body>
+</html>
