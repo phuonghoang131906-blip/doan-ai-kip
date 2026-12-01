@@ -13,6 +13,12 @@ const json = (obj, status = 200) =>
 export default async (req) => {
   if (!process.env.ADMIN_PASSWORD) return json({ error: "ADMIN_PASSWORD_not_set" }, 500);
   if (!isAdmin(req)) return json({ error: "unauthorized" }, 401);
-  const records = (await loadAll(getStore(STORE_NAME))).sort(rankSort);
+  const store = getStore(STORE_NAME);
+  const records = (await loadAll(store)).sort(rankSort);
+  // Gắn số tin nhắn và nội dung chat Kíp Studio (nếu có)
+  const chats = {};
+  const { blobs } = await store.list({ prefix: "c-" });
+  await Promise.all(blobs.map(async (x) => { chats[x.key.slice(2)] = await store.get(x.key, { type: "json" }); }));
+  for (const r of records) { const c = chats[r.id]; r.chatN = c ? c.n : 0; r.chatMsgs = c ? c.msgs || [] : []; }
   return json({ records, serverTime: new Date().toISOString() });
 };

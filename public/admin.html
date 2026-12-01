@@ -62,6 +62,7 @@
       <div class="panel"><h3>Tỉ lệ trả lời đúng từng câu (độ nhận biết AI + slogan)</h3><div id="qbars"></div></div>
       <div class="panel"><h3>Tốc độ trung bình khi trả lời đúng (giây)</h3><div id="tbars"></div></div>
     </div>
+    <div class="panel"><h3>Hồ sơ người chơi (câu hỏi tuyển sinh) và Kíp Studio</h3><div id="profbars"></div></div>
     <div class="panel">
       <div class="toolbar">
         <input type="text" id="q" placeholder="Tìm theo tên...">
@@ -69,13 +70,14 @@
         <button class="ghost" id="board">Mở bục vinh danh</button>
         <button class="ghost" id="reset" style="margin-left:auto;color:#c0392b;border-color:#c0392b">Xóa toàn bộ bảng</button>
       </div>
-      <div class="scroll"><table><thead><tr><th>Hạng</th><th>Tên</th><th>Điểm</th><th>Đúng</th><th>Tổng thời gian</th><th>Giờ chơi</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>Hạng</th><th>Tên</th><th>Điểm</th><th>Đúng</th><th>Tổng thời gian</th><th>Hồ sơ</th><th>Chat</th><th>Giờ chơi</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     </div>
   </div>
 </main>
 <script>
 (function(){
   var KEY='';var data=[];var $=function(i){return document.getElementById(i)};
+  var PL=[['grade','Lớp'],['field','Ngành thích'],['ai','Đã dùng AI để'],['pri','Quan tâm khi chọn trường']];
   var QN=['C1 Ngành đào tạo FPT','C2 Logo Claude','C3 Logo ChatGPT','C4 Logo Gemini','C5 Logo Perplexity','C6 Logo Grok','C7 Dùng AI hợp lý','C8 Slogan chiến dịch'];
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function api(path,opt){opt=opt||{};opt.headers=Object.assign({'x-admin-key':KEY,'content-type':'application/json'},opt.headers||{});return fetch(path,opt)}
@@ -83,20 +85,33 @@
   function render(){
     var n=data.length,q=($('q').value||'').toLowerCase();
     var avg=function(f){return n?data.reduce(function(a,r){return a+f(r)},0)/n:0};
-    $('kpis').innerHTML=[['Người đã về đích',n],['Điểm trung bình',avg(function(r){return r.points}).toFixed(0)],['Đúng trung bình',avg(function(r){return r.correct}).toFixed(1)+'/6'],['Thời gian TB',avg(function(r){return r.totalTime}).toFixed(1)+'s'],['Đạt ≥4/6',n?Math.round(data.filter(function(r){return r.correct>=4}).length/n*100)+'%':'-']]
+    $('kpis').innerHTML=[['Người đã về đích',n],['Điểm trung bình',avg(function(r){return r.points}).toFixed(0)],['Đúng trung bình',avg(function(r){return r.correct}).toFixed(1)+'/'+QN.length],['Thời gian TB',avg(function(r){return r.totalTime}).toFixed(1)+'s'],['Đạt ≥4/6',n?Math.round(data.filter(function(r){return r.correct>=4}).length/n*100)+'%':'-']]
       .map(function(k){return '<div class="kpi"><b>'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join('');
     var qb=[],tb=[];
-    for(var i=0;i<6;i++){
+    for(var i=0;i<QN.length;i++){
       var ok=data.filter(function(r){return r.answers[i]===0});
       qb.push([QN[i],n?ok.length/n*100:0,n?ok.length/n*100:0]);
       var t=ok.length?ok.reduce(function(a,r){return a+r.times[i]},0)/ok.length:0;
       tb.push([QN[i],t,Math.min(100,t/15*100)]);
     }
+    var pb='';
+    PL.forEach(function(pl){
+      var cnt={};data.forEach(function(r){var v=r.profile&&r.profile[pl[0]];if(v)cnt[v]=(cnt[v]||0)+1});
+      var arr=Object.keys(cnt).map(function(k){return [k,cnt[k],n?cnt[k]/n*100:0]}).sort(function(a,b){return b[1]-a[1]});
+      pb+='<h4 style="margin:12px 0 4px;color:#0066B3">'+pl[1]+'</h4><div id="pb-'+pl[0]+'"></div>';
+    });
+    var chatN=data.filter(function(r){return r.chatN>0}).length;
+    $('profbars').innerHTML=pb+'<p style="margin-top:12px"><b>'+chatN+'</b>/'+n+' người đã chat trong Kíp Studio.</p>';
+    PL.forEach(function(pl){
+      var cnt={};data.forEach(function(r){var v=r.profile&&r.profile[pl[0]];if(v)cnt[v]=(cnt[v]||0)+1});
+      var arr=Object.keys(cnt).map(function(k){return [k,cnt[k],n?cnt[k]/n*100:0]}).sort(function(a,b){return b[1]-a[1]});
+      bars($('pb-'+pl[0]),arr,function(v){return v+' người'});
+    });
     bars($('qbars'),qb,function(v){return v.toFixed(0)+'%'});
     bars($('tbars'),tb,function(v){return v.toFixed(1)+'s'},'b');
     $('rows').innerHTML=data.filter(function(r){return !q||r.name.toLowerCase().indexOf(q)>=0}).map(function(r,i){
       var rank=data.indexOf(r)+1;
-      return '<tr><td><b>'+(rank<=3?['🥇','🥈','🥉'][rank-1]:rank)+'</b></td><td>'+esc(r.name)+'</td><td><b>'+r.points+'</b></td><td>'+r.correct+'/'+r.total+'</td><td>'+r.totalTime+'s</td><td>'+new Date(r.ts).toLocaleTimeString('vi-VN')+'</td><td><button class="ghost" data-del="'+r.id+'">Xóa</button></td></tr>';
+      return '<tr><td><b>'+(rank<=3?['🥇','🥈','🥉'][rank-1]:rank)+'</b></td><td>'+esc(r.name)+'</td><td><b>'+r.points+'</b></td><td>'+r.correct+'/'+r.total+'</td><td>'+r.totalTime+'s</td><td style="font-size:12px">'+esc(r.profile?[r.profile.grade,r.profile.field].filter(Boolean).join(' · '):'')+'</td><td>'+(r.chatN||0)+'</td><td>'+new Date(r.ts).toLocaleTimeString('vi-VN')+'</td><td><button class="ghost" data-del="'+r.id+'">Xóa</button></td></tr>';
     }).join('');
   }
   function load(){
@@ -124,8 +139,8 @@
     api('/api/reset',{method:'POST',body:JSON.stringify({all:true})}).then(load);
   };
   $('csv').onclick=function(){
-    var rows=[['hang','ten','diem','dung','tong_thoi_gian','gio','c1','c2','c3','c4','c5','c6','t1','t2','t3','t4','t5','t6']];
-    data.forEach(function(r,i){rows.push([i+1,r.name,r.points,r.correct,r.totalTime,r.ts].concat(r.answers.map(function(a){return a===0?1:0}),r.times))});
+    var rows=[['hang','ten','diem','dung','tong_thoi_gian','gio','lop','nganh','dung_ai_de','quan_tam','so_tin_nhan_chat','c1','c2','c3','c4','c5','c6','c7','c8','t1','t2','t3','t4','t5','t6','t7','t8','noi_dung_chat']];
+    data.forEach(function(r,i){var pr=r.profile||{};rows.push([i+1,r.name,r.points,r.correct,r.totalTime,r.ts,pr.grade||'',pr.field||'',pr.ai||'',pr.pri||'',r.chatN||0].concat(r.answers.map(function(a){return a===0?1:0}),r.times,[(r.chatMsgs||[]).join(' | ')]))});
     var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='kip-ket-qua.csv';a.click();
   };

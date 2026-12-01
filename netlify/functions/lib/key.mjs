@@ -29,3 +29,13 @@ export async function loadAll(store) {
   }
   return records;
 }
+
+// Câu hỏi hồ sơ (không chấm điểm). Thứ tự phương án PHẢI trùng PROFILE trong public/index.html.
+export const PROFILE = {
+  grade: ["Lớp 9 trở xuống", "Lớp 10", "Lớp 11", "Lớp 12", "Sinh viên / đã tốt nghiệp", "Phụ huynh"],
+  field: ["Công nghệ thông tin / AI", "Thiết kế – Truyền thông", "Kinh doanh – Marketing", "Ngoại ngữ", "Chưa biết"],
+  ai: ["Học bài", "Sáng tạo (vẽ, nhạc, video)", "Giải trí, tám chuyện", "Chưa dùng bao giờ"],
+  pri: ["Học bổng – học phí", "Cơ hội việc làm", "Môi trường trẻ, năng động", "Ngành học hot"],
+};
+export const PROFILE_KEYS = ["grade", "field", "ai", "pri"];
+export const CHAT_MAX = 8; // số tin nhắn tối đa của mỗi lượt chơi trong Kíp Studio

@@ -16,11 +16,13 @@ export default async (req) => {
   const store = getStore(STORE_NAME);
   if (b.all === true) {
     const { blobs } = await store.list({ prefix: "r-" });
-    await Promise.all(blobs.map((x) => store.delete(x.key)));
+    const chats = (await store.list({ prefix: "c-" })).blobs;
+    await Promise.all([...blobs, ...chats].map((x) => store.delete(x.key)));
     return json({ ok: true, deleted: blobs.length });
   }
   if (typeof b.id === "string" && /^[A-Z0-9]{4,8}$/.test(b.id)) {
     await store.delete(`r-${b.id}`);
+    await store.delete(`c-${b.id}`);
     return json({ ok: true, deleted: 1 });
   }
   return json({ error: "bad_request" }, 400);

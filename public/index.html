@@ -125,6 +125,27 @@
   .gl{text-align:left;margin:10px 0 6px;padding-left:22px;font-size:15px;line-height:1.45}.gl li{margin-bottom:8px}
   .gtag{font-weight:900;color:var(--cam);text-align:center;font-size:20px;margin:6px 0}
   @keyframes gshake{0%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-9deg) scale(1.06)}25%{transform:rotate(9deg) scale(1.06)}40%{transform:rotate(-7deg)}55%{transform:rotate(7deg)}70%{transform:rotate(-3deg)}85%{transform:rotate(2deg)}}
+  .pdots{display:flex;gap:6px;justify-content:center;margin:2px 0 10px}.pdots i{width:28px;height:7px;border-radius:9px;background:#ffd2b3}.pdots i.on{background:var(--cam)}
+  .lock{display:inline-block;background:var(--xanh);color:#fff;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:900;letter-spacing:.06em}
+  .studio{padding:12px}
+  .sthead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sthead .kip{width:54px;height:54px;animation:none}.sthead .kip img{border-width:3px}
+  .sthead b{display:block;font-size:19px;color:var(--xanh);line-height:1.1}.sthead small{color:#667;font-weight:700}
+  .sthead button{margin-left:auto;border:0;background:#eaf3fb;color:var(--xanh);font-weight:900;border-radius:12px;padding:8px 10px;font-size:13px;cursor:pointer;font-family:inherit}
+  #chatlog{height:46vh;min-height:260px;overflow-y:auto;background:#f4f9fe;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:15px;line-height:1.45;word-break:break-word;animation:in .25s ease}
+  .msg.k{background:#fff;border:1.5px solid #cfe3f5;border-bottom-left-radius:4px;align-self:flex-start;color:var(--ink)}
+  .msg.k b{color:var(--cam)}
+  .msg.u{background:var(--xanh);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+  .msg.t{color:#778;font-style:italic;background:transparent;border:0;padding:4px 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+  .chips button{border:1.5px solid #ffd2b3;background:#fff7f0;color:#b3500f;border-radius:99px;padding:7px 11px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+  .chatform{display:flex;gap:8px;margin-top:8px}
+  .chatform input{flex:1;padding:12px;border:2px solid #ffd2b3;border-radius:14px;font-size:16px;font-family:inherit;min-width:0}
+  .chatform input:focus{outline:none;border-color:var(--cam)}
+  .chatform button{border:0;background:var(--cam);color:#fff;font-weight:900;border-radius:14px;padding:0 16px;font-size:16px;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #c4561a}
+  .chatform button:disabled,.chatform input:disabled{opacity:.5}
+  .stnote{font-size:12px;color:#667;text-align:center;margin-top:8px;line-height:1.4}
   .err{color:var(--sai);font-weight:700;font-size:14px;margin-top:8px;text-align:center}
 </style>
 </head>
@@ -148,7 +169,7 @@
     </div>
     <div class="card">
       <input type="text" id="name" maxlength="16" placeholder="Tên (hoặc biệt danh) của bạn" autocomplete="off">
-      <p class="consent">Bấm “ĐUA THÔI!” là bạn đồng ý để tên và kết quả hiện trên bảng xếp hạng.</p>
+      <p class="consent">Bấm “ĐUA THÔI!” là bạn đồng ý để tên và kết quả hiện trên bảng xếp hạng, và lưu câu trả lời hồ sơ để KÍP tư vấn. Không thu số điện thoại.</p>
       <button class="btn" id="start" disabled>ĐUA THÔI!</button>
       <div class="small" style="text-align:center;margin-top:10px"><a href="#bang" id="seeBoard" style="color:var(--xanh);font-weight:800">Xem bục vinh danh</a></div>
     </div>
@@ -190,8 +211,43 @@
           <li><b>Làm ra sản phẩm của chính mình.</b> Dùng AI như trợ thủ, đừng để nó làm thay.</li>
         </ol>
         <p class="gtag">HỌC THẬT, LÀM CHẤT!</p>
-        <button class="btn" id="giftNext">XEM BỤC VINH DANH 🏆</button>
+        <p class="gtag" style="font-size:15px;color:var(--xanh);margin:2px 0 0">🎓 KÍP STUDIO đã mở khóa cho bạn!</p>
+        <button class="btn" id="giftNext">VÀO KÍP STUDIO 🎓</button>
+        <div class="small" style="text-align:center;margin-top:10px"><a href="#" id="giftSkip" style="color:var(--xanh);font-weight:800">Xem bục vinh danh trước</a></div>
       </div>
+    </div>
+  </section>
+
+
+  <!-- HỒ SƠ KÍP (mở khóa Kíp Studio) -->
+  <section class="screen" id="s-prof">
+    <div class="card">
+      <div style="text-align:center"><span class="lock">🔒 MỞ KHÓA KÍP STUDIO</span></div>
+      <div class="pdots" id="pdots" style="margin-top:10px"></div>
+      <div class="kipbox" style="margin-bottom:6px">
+        <div class="kip sm" id="kipP"></div>
+        <div class="bubble" id="bubP"></div>
+      </div>
+      <h2 id="pq"></h2>
+      <div id="popts"></div>
+    </div>
+  </section>
+
+  <!-- KÍP STUDIO: chat với AI -->
+  <section class="screen" id="s-studio">
+    <div class="card studio">
+      <div class="sthead">
+        <div class="kip" id="kipS"></div>
+        <div><b>KÍP STUDIO</b><small id="stsub">Chat thử với AI cùng KÍP</small></div>
+        <button id="toBoard">🏆 Bục vinh danh</button>
+      </div>
+      <div id="chatlog"></div>
+      <div class="chips" id="chips"></div>
+      <form class="chatform" id="chatform" autocomplete="off">
+        <input type="text" id="chatin" maxlength="300" placeholder="Hỏi KÍP bất cứ điều gì..." disabled>
+        <button id="chatsend" disabled>Gửi</button>
+      </form>
+      <div class="stnote" id="stnote">KÍP là AI nên có thể trả lời sai. Đừng nhập số điện thoại hay địa chỉ nhà nhé.</div>
     </div>
   </section>
 
@@ -309,6 +365,81 @@
   var BOSS='<svg class="boss" viewBox="0 0 120 110"><path d="M20 90 Q8 50 30 30 Q60 4 92 28 Q114 50 100 90 Q90 104 76 94 Q60 108 44 94 Q28 104 20 90Z" fill="#2a1a3d" stroke="#6b4a9a" stroke-width="3"/><circle cx="46" cy="52" r="10" fill="#fff"/><circle cx="76" cy="52" r="10" fill="#fff"/><circle cx="49" cy="54" r="4.5" fill="#d93636"/><circle cx="73" cy="54" r="4.5" fill="#d93636"/><path d="M34 38 L56 46 M88 38 L66 46" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"/><path d="M48 76 Q61 68 74 76" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><text x="60" y="26" text-anchor="middle" font-size="12" font-weight="900" fill="#ffb066">CTRL+V</text></svg>';
 
 
+
+  /* ============ HỒ SƠ (không chấm điểm; thứ tự phương án trùng PROFILE trong netlify/functions/lib/key.mjs) ============ */
+  var PROFILE=[
+    {k:'grade',say:"Cuối cùng rồi! KÍP cần biết thêm vài điều về bạn để <b>mở khóa KÍP STUDIO</b>, nơi bạn chat với AI thật sự. Nhanh thôi!",q:"Bạn đang học lớp mấy?",o:["Lớp 9 trở xuống","Lớp 10","Lớp 11","Lớp 12","Sinh viên / đã tốt nghiệp","Phụ huynh"]},
+    {k:'field',say:"Tuyệt! Để KÍP gợi ý đúng gu, cho KÍP biết bạn mê lĩnh vực nào nhé.",q:"Ngành bạn thích nhất là gì?",o:["Công nghệ thông tin / AI","Thiết kế – Truyền thông","Kinh doanh – Marketing","Ngoại ngữ","Chưa biết"]},
+    {k:'ai',say:"Sắp xong rồi! KÍP tò mò chuyện AI của bạn đó.",q:"Bạn đã dùng AI để làm gì?",o:["Học bài","Sáng tạo (vẽ, nhạc, video)","Giải trí, tám chuyện","Chưa dùng bao giờ"]},
+    {k:'pri',say:"Câu cuối thôi! Xong là KÍP STUDIO mở cửa.",q:"Khi chọn trường, bạn quan tâm nhất điều gì?",o:["Học bổng – học phí","Cơ hội việc làm","Môi trường trẻ, năng động","Ngành học hot"]}
+  ];
+  var CHIPS={
+    0:["Muốn làm game thì học gì?","Dùng AI học lập trình sao cho đúng?","Dự án nhỏ để bắt đầu?"],
+    1:["AI giúp mình thiết kế thế nào?","Làm portfolio ra sao?","Học xong làm được nghề gì?"],
+    2:["AI giúp làm marketing thế nào?","Mình nên thử bán gì trước?","Học xong làm được nghề gì?"],
+    3:["Dùng AI luyện nói tiếng Anh sao?","Học ngoại ngữ ra làm gì?","Mẹo học từ vựng với AI?"],
+    4:["Mình chưa biết chọn ngành gì?","Dùng AI khám phá sở thích sao?","Học thật làm chất là gì?"]
+  };
+  function startProfile(){
+    st.prof=[];st.pi=0;renderProf();
+  }
+  function renderProf(){
+    var c=PROFILE[st.pi];show('prof');
+    $('pdots').innerHTML=PROFILE.map(function(_,i){return '<i class="'+(i<=st.pi?'on':'')+'"></i>'}).join('');
+    $('bubP').innerHTML=c.say;setKip('kipP',st.pi===0?'bao_cao':'nhay_mat');
+    $('pq').textContent=c.q;
+    var box=$('popts');box.innerHTML='';
+    c.o.forEach(function(label,i){
+      var b=document.createElement('button');b.className='opt';b.textContent=label;
+      b.onclick=function(){
+        if(st.plock)return;st.plock=true;b.classList.add('ok');beep([660,880],.07);
+        st.prof.push(i);
+        setTimeout(function(){st.plock=false;if(st.pi<PROFILE.length-1){st.pi++;renderProf()}else{finish()}},280);
+      };
+      box.appendChild(b);
+    });
+  }
+
+  /* ============ KÍP STUDIO ============ */
+  function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+  function addMsg(role,html){
+    var d=document.createElement('div');d.className='msg '+role;d.innerHTML=html;
+    $('chatlog').appendChild(d);$('chatlog').scrollTop=$('chatlog').scrollHeight;return d;
+  }
+  function studioEnable(on){$('chatin').disabled=!on;$('chatsend').disabled=!on;if(on&&!/Mobi|Android|iPhone/i.test(navigator.userAgent))$('chatin').focus()}
+  function openStudio(){
+    show('studio');setKip('kipS','hao_hung');
+    if(!st.studioInit){
+      st.studioInit=true;st.chat=[];st.left=8;$('chatlog').innerHTML='';
+      var f=st.prof&&st.prof.length>1?PROFILE[1].o[st.prof[1]]:'';
+      var hi='Chào <b>'+esc(st.name)+'</b>! Mình là <b>KÍP</b>, chào mừng đến <b>KÍP STUDIO</b> 🎓 ';
+      hi+=(f&&st.prof[1]!==4)?'Mình thấy bạn quan tâm <b>'+esc(f)+'</b>. ':'';
+      hi+='Hỏi mình bất cứ điều gì về học tập, ngành học hay cách dùng AI cho chất nhé!';
+      addMsg('k',hi);
+      var ch=CHIPS[st.prof&&st.prof.length>1?st.prof[1]:4]||CHIPS[4];
+      $('chips').innerHTML=ch.map(function(t){return '<button type="button">'+esc(t)+'</button>'}).join('');
+    }
+    if(st.myId){studioEnable(true);$('stsub').textContent='Còn '+st.left+' lượt hỏi'}
+    else{studioEnable(false);$('stsub').textContent=st.failed?'Chưa kết nối được':'Đang mở khóa...';if(st.failed)send()}
+  }
+  $('chips').onclick=function(e){if(e.target.tagName==='BUTTON'&&!$('chatin').disabled){$('chatin').value=e.target.textContent;$('chatform').requestSubmit()}};
+  $('chatform').onsubmit=function(e){
+    e.preventDefault();
+    var txt=$('chatin').value.trim();if(!txt||!st.myId||st.left<=0)return;
+    $('chatin').value='';$('chips').innerHTML='';studioEnable(false);
+    addMsg('u',esc(txt));st.chat.push({role:'user',content:txt});
+    var t=addMsg('t','KÍP đang gõ...');
+    fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:st.myId,messages:st.chat})})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})
+      .then(function(j){
+        t.remove();addMsg('k',fmt(j.reply));st.chat.push({role:'assistant',content:j.reply});
+        st.left=j.left;$('stsub').textContent=st.left>0?'Còn '+st.left+' lượt hỏi':'Hết lượt, mời bạn ghé gian hàng';
+        if(st.left>0)studioEnable(true);beep([523,659],.07);
+      })
+      .catch(function(){t.remove();addMsg('k','Úi, mạng chập chờn rồi. Bạn hỏi lại giúp KÍP nhé!');st.chat.pop();studioEnable(true)});
+  };
+  $('toBoard').onclick=function(){goBoard()};
+
   /* ============ ĐƯỜNG ĐUA ============ */
   (function(){
     var m=$('track');
@@ -398,7 +529,7 @@
   }
   function next(){
     clearTimeout(st.adv);
-    if(st.ci<CH.length-1){st.ci++;renderQ()}else{finish()}
+    if(st.ci<CH.length-1){st.ci++;renderQ()}else{startProfile()}
   }
   $('opts').addEventListener('click',function(){ if(st.locked){/* chạm sau khi chọn = bỏ qua chờ */ if(Date.now()-st.t0>600)next()} });
 
@@ -412,8 +543,8 @@
       .catch(function(e){if(tries>1){return new Promise(function(ok){setTimeout(ok,800)}).then(function(){return post(payload,tries-1)})}throw e});
   }
   function finish(){
-    st.payload={consent:true,clientId:clientId(),name:st.name,answers:st.answers,times:st.times};
-    st.res=null;st.failed=false;st.giftDone=false;
+    st.payload={consent:true,clientId:clientId(),name:st.name,answers:st.answers,times:st.times,profile:st.prof};
+    st.res=null;st.failed=false;st.giftDone=false;st.studioInit=false;st.myId='';
     $('meBox').innerHTML='';$('podium').innerHTML='';$('lanes').innerHTML='';$('serr').textContent='';$('retry').style.display='none';
     $('again').style.display='none';$('boardHint').textContent='';
     var gb=$('gbox');gb.classList.remove('open');$('ghint').style.display='';$('gmsg').style.display='none';
@@ -428,18 +559,22 @@
     setKip('kipG','hao_hung');confetti();beep([523,659,784,1047],.1);
   }
   $('gbox').onclick=openGift;
-  $('giftNext').onclick=function(){
+  function goBoard(){
     st.giftDone=true;show('board');
     if(st.res)showResult();else if(st.failed)showFail();else $('boardTitle').textContent='🏁 Đang chấm điểm...';
-  };
+  }
+  $('giftNext').onclick=openStudio;
+  $('giftSkip').onclick=function(e){e.preventDefault();goBoard()};
   function send(){
     st.failed=false;
     post(st.payload,3).then(function(res){
       st.myId=res.id;st.res=res;
       if(st.giftDone)showResult();
+      if($('s-studio').classList.contains('on')){studioEnable(true);$('stsub').textContent='Còn '+st.left+' lượt hỏi'}
     }).catch(function(){
       st.failed=true;
       if(st.giftDone)showFail();
+      if($('s-studio').classList.contains('on'))$('stsub').textContent='Chưa kết nối được';
     });
   }
   function showResult(){

@@ -28,4 +28,10 @@ Kéo thả thư mục vào Netlify sẽ không chạy được phần lưu dữ 
 - Công thức điểm: `pointsFor` trong `lib/key.mjs`.
 
 ## Quyền riêng tư
-Chỉ lưu tên/biệt danh (tối đa 16 ký tự), đáp án, thời gian. Có ô đồng ý hiện tên lên bảng, nhắc người dưới 18 tuổi cần phụ huynh đồng ý. Không có số điện thoại hay thông tin khác. Xóa dữ liệu sau sự kiện bằng "Xóa toàn bộ bảng".
+Chỉ lưu tên/biệt danh (tối đa 16 ký tự), đáp án, thời gian. Có dòng thông báo tên và kết quả sẽ hiện trên bảng xếp hạng (không cần bấm xác nhận). Không có số điện thoại hay thông tin khác. Xóa dữ liệu sau sự kiện bằng "Xóa toàn bộ bảng".
+
+
+## Kíp Studio (chat với AI)
+- Sau 8 câu đố, người chơi trả lời 4 câu hồ sơ (lớp, ngành thích, đã dùng AI để làm gì, quan tâm gì khi chọn trường) rồi mở khóa **Kíp Studio**, một khung chat với AI (KÍP). Mỗi lượt chơi được tối đa 8 tin nhắn (`CHAT_MAX` trong `netlify/functions/lib/key.mjs`).
+- Cần biến môi trường **ANTHROPIC_API_KEY** trên Netlify (tùy chọn `CHAT_MODEL`, mặc định `claude-haiku-5-5`; `ANTHROPIC_BASE_URL` nếu dùng cổng trung gian). Không có khóa thì Kíp Studio vẫn chạy ở chế độ demo với câu trả lời soạn sẵn.
+- Admin hiện thống kê hồ sơ (lớp, ngành, thói quen dùng AI, mối quan tâm), số người đã chat; CSV có thêm cột hồ sơ và nội dung tin nhắn đã hỏi.

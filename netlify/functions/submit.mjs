@@ -1,5 +1,5 @@
 import { getStore } from "@netlify/blobs";
-import { ANSWER_KEY, pointsFor, STORE_NAME, rankSort, loadAll } from "./lib/key.mjs";
+import { ANSWER_KEY, pointsFor, STORE_NAME, rankSort, loadAll, PROFILE, PROFILE_KEYS } from "./lib/key.mjs";
 
 export const config = { path: "/api/submit" };
 
@@ -44,6 +44,14 @@ export default async (req) => {
   const points = hits.reduce((s, h, i) => s + pointsFor(h, times[i]), 0);
   const totalTime = Math.round(times.reduce((s, t) => s + t, 0) * 10) / 10;
 
+  // Hồ sơ: mảng chỉ số phương án, máy chủ đổi sang nhãn; chỉ số lạ thì bỏ qua.
+  const rawP = Array.isArray(b.profile) ? b.profile : [];
+  const profile = {};
+  PROFILE_KEYS.forEach((key, i) => {
+    const idx = Number(rawP[i]);
+    if (Number.isInteger(idx) && idx >= 0 && idx < PROFILE[key].length) profile[key] = PROFILE[key][idx];
+  });
+
   const store = getStore(STORE_NAME);
   let id = "";
   for (let i = 0; i < 8; i++) {
@@ -66,6 +74,7 @@ export default async (req) => {
     totalTime,
     answers,
     times,
+    profile,
     clientId: String(b.clientId || "").slice(0, 40),
   };
   await store.setJSON(`r-${id}`, record);
